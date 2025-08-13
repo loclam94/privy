@@ -18,9 +18,11 @@ import type { Article, CategoryName } from "@/lib/types";
 import { CategoryIcon } from "@/components/category-icon";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { usePrivy } from "@privy-io/react-auth";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { ready, authenticated, logout } = usePrivy();
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryName | "All">("All");
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
@@ -30,10 +32,19 @@ export default function DashboardPage() {
       ? allArticles
       : allArticles.filter((article) => article.category === selectedCategory);
 
-  const handleLogout = () => {
-    // Simulate logout
+  const handleLogout = async () => {
+    await logout();
     router.push("/");
   };
+  
+  if (!ready) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (ready && !authenticated) {
+    router.push("/");
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
